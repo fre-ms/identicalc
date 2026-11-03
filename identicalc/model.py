@@ -13,7 +13,7 @@ one person out of Germany.
 What counts, and with which weight:
 
 * sex (1 bit), always, because German prose shows it;
-* the year of birth or age (≈ 6.4 bits for one of ~85 cohorts, as AnonyMed writes
+* the year of birth or age (≈ 6.4 bits for one of ~85 cohorts, as PseudonyMed writes
   ``[geb. 1959]``), more when an age next to an exact letter date narrows the window;
 * the smallest place named in the text, by the population of that municipality
   (Destatis GV-ISys): a village of 500 is 17.4 bits, a city of 500,000 is 7.4;
