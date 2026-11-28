@@ -1,4 +1,4 @@
-"""Build ``pseudonymed/daten/orphanet_praevalenz_de.csv.gz`` from Orphanet's German files.
+"""Build ``identicalc/data/orphanet_prevalence_de.csv.gz`` from Orphanet's German files.
 
 Sources (Orphanet, licence CC BY 4.0, https://www.orphadata.com/):
 ``de_product9_prev.xml`` (epidemiology: prevalence classes and mean values per 100,000)
@@ -25,8 +25,8 @@ from pathlib import Path
 
 URL_PREV = "https://www.orphadata.com/data/xml/de_product9_prev.xml"
 URL_NOM = "https://www.orphadata.com/data/xml/de_product1.xml"
-TARGET = (Path(__file__).resolve().parent.parent / "pseudonymed" / "data"
-          / "orphanet_praevalenz_de.csv.gz")
+TARGET = (Path(__file__).resolve().parent.parent / "identicalc" / "data"
+          / "orphanet_prevalence_de.csv.gz")
 CATEGORIES = {
     ">1 / 1000": 2e-3, "6-9 / 10 000": 7.5e-4, "1-5 / 10 000": 3e-4, "1-9 / 100 000": 5e-5,
     "1-9 / 1 000 000": 5e-6, "<1 / 1 000 000": 5e-7, "Unbekannt": 1e-5,
@@ -41,7 +41,7 @@ EXCLUDED_TYPES = {"Kategorie", "Phenom-Gruppe"}
 def _load(url: str, path: str | None) -> bytes:
     if path:
         return Path(path).read_bytes()
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "PseudonyMed"}),
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "identicalc"}),
                                 timeout=300) as response:
         return response.read()
 
@@ -109,10 +109,10 @@ def main(argv: list[str]) -> int:
         f.write(f"# Quelle: Orphanet, Epidemiologie (de_product9_prev.xml) und Nomenklatur"
                 f" (de_product1.xml), Stand {state}; Lizenz CC BY 4.0, https://www.orphadata.com/\n")
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["orpha", "begriff", "p", "klasse", "quelle", "art"])
+        w.writerow(["orpha", "term", "prevalence", "class", "source", "kind"])
         w.writerows(lines)
-    print(f"{len(lines)} Begriffe ({len({z[0] for z in lines})} Erkrankungen, Stand {state})"
-          f" nach {TARGET} geschrieben ({TARGET.stat().st_size / 1024:.0f} KB)")
+    print(f"{len(lines)} terms ({len({z[0] for z in lines})} diseases, as of {state})"
+          f" written to {TARGET} ({TARGET.stat().st_size / 1024:.0f} KB)")
     return 0
 
 

@@ -1,4 +1,4 @@
-"""Build ``pseudonymed/daten/gemeinden_de.csv.gz`` from the Destatis municipality directory.
+"""Build ``identicalc/data/municipalities_de.csv.gz`` from the Destatis municipality directory.
 
 Source: Statistisches Bundesamt (Destatis), Gemeindeverzeichnis-Informationssystem GV-ISys,
 quarterly extract "Alle politisch selbständigen Gemeinden mit ausgewählten Merkmalen"
@@ -23,7 +23,8 @@ from pathlib import Path
 
 URL = ("https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/"
        "Administrativ/Archiv/GVAuszugQ/AuszugGV3QAktuell.xlsx?__blob=publicationFile")
-TARGET = Path(__file__).resolve().parent.parent / "pseudonymed" / "data" / "gemeinden_de.csv.gz"
+TARGET = (Path(__file__).resolve().parent.parent / "identicalc" / "data"
+          / "municipalities_de.csv.gz")
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _SUFFIX = re.compile(r",\s*(?:Stadt|St\.?|M\.?|Markt|GKSt|Hansestadt|Landeshauptstadt|"
                      r"Kreisfreie Stadt|Universitätsstadt|Große Kreisstadt|Wissenschaftsstadt|"
@@ -64,8 +65,8 @@ def read(xlsx: bytes) -> tuple[str, list[dict[str, str]]]:
         if not name or not population.isdigit():
             continue
         municipalities.append({
-            "name": name, "einwohner": int(population), "plz": c.get("N", ""),
-            "land": c.get("C", ""),
+            "name": name, "population": int(population), "postcode": c.get("N", ""),
+            "state": c.get("C", ""),
             "ars": "".join(c.get(sp, "") for sp in "CDEFG"),
         })
     return state, municipalities
@@ -75,7 +76,7 @@ def main(argv: list[str]) -> int:
     if len(argv) > 1:
         raw = Path(argv[1]).read_bytes()
     else:
-        request = urllib.request.Request(URL, headers={"User-Agent": "PseudonyMed"})
+        request = urllib.request.Request(URL, headers={"User-Agent": "identicalc"})
         with urllib.request.urlopen(request, timeout=120) as response:
             raw = response.read()
     state, municipalities = read(raw)
@@ -84,10 +85,10 @@ def main(argv: list[str]) -> int:
         f.write(f"# Quelle: Statistisches Bundesamt (Destatis), Gemeindeverzeichnis GV-ISys,"
                 f" Gebietsstand {state}; Lizenz: Datenlizenz Deutschland – Namensnennung – 2.0\n")
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["name", "einwohner", "plz", "land", "ars"])
-        for g in sorted(municipalities, key=lambda g: (g["name"], -g["einwohner"])):
-            w.writerow([g["name"], g["einwohner"], g["plz"], g["land"], g["ars"]])
-    print(f"{len(municipalities)} Gemeinden (Stand {state}) nach {TARGET} geschrieben"
+        w.writerow(["name", "population", "postcode", "state", "ars"])
+        for g in sorted(municipalities, key=lambda g: (g["name"], -g["population"])):
+            w.writerow([g["name"], g["population"], g["postcode"], g["state"], g["ars"]])
+    print(f"{len(municipalities)} municipalities (as of {state}) written to {TARGET}"
           f" ({TARGET.stat().st_size / 1024:.0f} KB)")
     return 0
 
